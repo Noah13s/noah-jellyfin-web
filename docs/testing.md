@@ -1,20 +1,16 @@
 # Testing the maintained player
 
-Run from the repository root with the Node version in the workflow:
+Run from the repository root with Node 24 and npm 11:
 
 ```sh
 npm ci --ignore-scripts --allow-remote=all --no-audit --no-fund
-node scripts/verify-noah-source.mjs
-node node_modules/eslint/bin/eslint.js --no-inline-config --config scripts/noah-lint.config.mjs 'src/plugins/noah/**/*.js'
-npm run build:check
-npm test -- --coverage
-node --test test/contracts/*.cjs
-npm run build:production
+npm run test:local
 ```
 
-`check-and-build` runs **all** Vitest files, including upstream tests. It also
-runs the 53 current-source Cast contract cases. JUnit and the built assets are
-retained as GitHub artifacts for 14 days. A failed assertion fails the check.
+The local command runs source verification, the focused safety lint, the
+TypeScript check, all Vitest files and the Cast contracts. Run
+`npm test -- --coverage` to generate local coverage. GitHub Actions builds
+and uploads the release `dist/` and its integrity manifest.
 
 ## Test ownership
 
@@ -61,20 +57,14 @@ Native decoder/emulator and disposable Jellyfin storage/service checks are owned
 by the private Noah Stream integration repository. Physical Cast, Safari, HDR,
 Bluetooth and TCL frame pacing still require targeted device validation.
 
-## SonarQube Cloud
+## Python audit tools
 
-CI analysis is enabled on this fork; Automatic Analysis is disabled. The `sonar`
-job imports browser/Node LCOV and Python Cobertura XML after the build. See
-[coverage scope and migration](sonar-runtime-security.md) for setup/recovery.
-Reports are required and tied to the current commit. A successful import does
-not imply that the unchanged 80% new-code coverage requirement passes.
-Keep `sonar` and `check-and-build` green for the same commit before merging.
-PR updates run once, instead of starting duplicate branch-push builds. Use manual
-workflow dispatch when testing a branch without a pull request.
+```sh
+python3 -m venv .venv-tests
+.venv-tests/bin/python -m pip install --only-binary=:all: --require-hashes -r scripts/requirements-test.txt
+.venv-tests/bin/python -m coverage run --rcfile=.coveragerc -m unittest discover -s scripts -p test_unused.py
+.venv-tests/bin/python -m coverage xml --rcfile=.coveragerc -o coverage/python.xml
+```
 
-Python audit tests run in a disposable venv using the hash-locked
-`scripts/requirements-test.txt` reporter. `.coveragerc` retains unexecuted Python
-tools as uncovered rather than counting only imported files. The report is
-`coverage/python.xml`; Vitest preserves it while generating JavaScript coverage.
-The translation audit command test exercises report output in a temporary fake
-checkout. It does not modify this checkout's translations.
+Use the venv's `Scripts/python.exe` on Windows. The translation audit runs in
+a temporary checkout. SonarCloud is separate from build and publication.

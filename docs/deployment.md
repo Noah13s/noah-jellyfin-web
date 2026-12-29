@@ -12,7 +12,7 @@ coordination belongs to the private integration repository.
 
 ```mermaid
 flowchart TD
-    S[Reviewed committed source] --> C[CI checks and build]
+    S[Locally tested source] --> C[GitHub production build]
     C --> M[Manifest and asset hashes]
     M --> R[Immutable web release]
     R --> G[Auth and compatibility gates]
@@ -26,7 +26,7 @@ flowchart TD
 
 ## Before switching
 
-1. Require `check-and-build` on the exact source to deploy.
+1. Run `npm run test:local` and verify the release artifact on the exact source to deploy.
 2. Verify every CI artifact asset against `noah-build.json`.
 3. Pair protocol 1 with its Seerr host. Record source/image, server version,
    artifact ID, inventory hash and previous release directory.

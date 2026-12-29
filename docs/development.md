@@ -18,7 +18,7 @@ npm run build:production
 node scripts/noah-manifest.mjs
 ```
 
-These match the custom [CI workflow](../.github/workflows/noah-player.yml).
+Run `npm run test:local` before review. The [release workflow](../.github/workflows/noah-player.yml) builds and uploads the committed web assets.
 The manifest command requires Git: it writes the current commit, upstream pin
 and SHA-256 inventory to `dist/noah-build.json`. Build releases from clean,
 committed source. A dirty/untracked checkout emits `candidate: true`, a null

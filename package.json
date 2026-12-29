@@ -168,6 +168,7 @@
     "escheck": "es-check",
     "lint": "eslint",
     "test": "vitest --watch=false --config vite.config.ts",
+    "test:local": "node scripts/verify-noah-source.mjs && node node_modules/eslint/bin/eslint.js --no-inline-config --config scripts/noah-lint.config.mjs \"src/plugins/noah/**/*.js\" && tsc --noEmit && vitest --watch=false --config vite.config.ts && node --test test/contracts/*.cjs",
     "test:watch": "vitest --config vite.config.ts",
     "stylelint": "stylelint \"src/**/*.{css,scss}\""
   },
